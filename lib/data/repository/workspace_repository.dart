@@ -133,14 +133,23 @@ class WorkspaceRepository {
   Future<AttendanceEvent> markAttendance(AttendanceEventType type) async {
     final snapshot = await loadDashboard();
     final workDate = _clock.todayKey();
+    AttendanceRecord? todayRecord;
+    for (final record in snapshot.records) {
+      if (record.date == workDate) {
+        todayRecord = record;
+        break;
+      }
+    }
     final ruleError = type == AttendanceEventType.checkIn
         ? AttendanceRules.validateCheckIn(
             events: snapshot.events,
             workDate: workDate,
+            todayRecord: todayRecord,
           )
         : AttendanceRules.validateCheckOut(
             events: snapshot.events,
             workDate: workDate,
+            todayRecord: todayRecord,
           );
     if (ruleError != null) {
       throw ApiException(ruleError);

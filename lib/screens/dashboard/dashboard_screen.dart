@@ -317,6 +317,6 @@ class _RecentAttendance extends StatelessWidget {
 
   String _short(DateTime? value) {
     if (value == null) return '—';
-    return DateFormat('HH:mm').format(value.toLocal());
+    return DateFormat('hh:mm a').format(value.toLocal());
   }
 }

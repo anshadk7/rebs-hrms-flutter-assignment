@@ -7,14 +7,13 @@ class AttendanceRules {
   static String? validateCheckIn({
     required List<AttendanceEvent> events,
     required String workDate,
+    AttendanceRecord? todayRecord,
   }) {
-    final existing = events.where(
-      (event) =>
-          event.workDate == workDate &&
-          event.type == AttendanceEventType.checkIn &&
-          event.syncStatus != SyncStatus.rejected,
-    );
-    if (existing.isNotEmpty) {
+    if (_hasCheckIn(
+      events: events,
+      workDate: workDate,
+      todayRecord: todayRecord,
+    )) {
       return 'You have already checked in today.';
     }
     return null;
@@ -23,26 +22,51 @@ class AttendanceRules {
   static String? validateCheckOut({
     required List<AttendanceEvent> events,
     required String workDate,
+    AttendanceRecord? todayRecord,
   }) {
-    final checkedIn = events.any(
+    if (!_hasCheckIn(
+      events: events,
+      workDate: workDate,
+      todayRecord: todayRecord,
+    )) {
+      return 'Check-out is allowed only after check-in.';
+    }
+    if (_hasCheckOut(
+      events: events,
+      workDate: workDate,
+      todayRecord: todayRecord,
+    )) {
+      return 'You have already checked out today.';
+    }
+    return null;
+  }
+
+  static bool _hasCheckIn({
+    required List<AttendanceEvent> events,
+    required String workDate,
+    AttendanceRecord? todayRecord,
+  }) {
+    if (todayRecord?.checkInAt != null) return true;
+    return events.any(
       (event) =>
           event.workDate == workDate &&
           event.type == AttendanceEventType.checkIn &&
           event.syncStatus != SyncStatus.rejected,
     );
-    if (!checkedIn) {
-      return 'Check-out is allowed only after check-in.';
-    }
-    final checkedOut = events.any(
+  }
+
+  static bool _hasCheckOut({
+    required List<AttendanceEvent> events,
+    required String workDate,
+    AttendanceRecord? todayRecord,
+  }) {
+    if (todayRecord?.checkOutAt != null) return true;
+    return events.any(
       (event) =>
           event.workDate == workDate &&
           event.type == AttendanceEventType.checkOut &&
           event.syncStatus != SyncStatus.rejected,
     );
-    if (checkedOut) {
-      return 'You have already checked out today.';
-    }
-    return null;
   }
 
   static double distanceMeters({

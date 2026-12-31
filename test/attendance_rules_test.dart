@@ -11,6 +11,32 @@ void main() {
     expect(error, 'Check-out is allowed only after check-in.');
   });
 
+  test('check-out is allowed when today already has a saved check-in', () {
+    final error = AttendanceRules.validateCheckOut(
+      events: const [],
+      workDate: '2026-12-31',
+      todayRecord: AttendanceRecord(
+        date: '2026-12-31',
+        checkInAt: DateTime.utc(2026, 12, 31, 4, 16),
+        status: 'checked_in',
+      ),
+    );
+    expect(error, isNull);
+  });
+
+  test('check-in is rejected when today already has a saved check-in', () {
+    final error = AttendanceRules.validateCheckIn(
+      events: const [],
+      workDate: '2026-12-31',
+      todayRecord: AttendanceRecord(
+        date: '2026-12-31',
+        checkInAt: DateTime.utc(2026, 12, 31, 4, 16),
+        status: 'checked_in',
+      ),
+    );
+    expect(error, 'You have already checked in today.');
+  });
+
   test('a second check-in on the same day is rejected', () {
     final events = [
       AttendanceEvent(
