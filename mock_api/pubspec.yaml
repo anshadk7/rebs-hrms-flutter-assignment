@@ -1,0 +1,10 @@
+name: rebs_mock_api
+description: Local mock HTTP API for the REBS HRMS assignment.
+publish_to: "none"
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  shelf: ^1.4.2
+  shelf_router: ^1.1.4
